@@ -1,0 +1,13 @@
+{
+  "name": "portfolio-viewer",
+  "version": "1.0.0",
+  "description": "投资观察池/持仓池展示平台",
+  "scripts": {
+    "dev": "vitepress dev docs",
+    "build": "vitepress build docs",
+    "preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "vitepress": "^1.3.0"
+  }
+}

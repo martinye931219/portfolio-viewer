@@ -1,0 +1,44 @@
+name: Daily Sync & Deploy
+
+on:
+  schedule:
+    - cron: '0 13 * * *'  # 21:00 北京时间
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  sync-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: martinye931219/investment-system
+          path: source
+
+      - name: Copy data files
+        run: |
+          cp source/portfolio/watchlist.json docs/public/
+          cp source/portfolio/holdings.json docs/public/
+
+      - name: Copy reports
+        run: |
+          DATE=$(date +%Y%m%d)
+          # 复制当日报告（如存在）
+          [ -f "source/decisions/$DATE/midday-report.md" ] && cp "source/decisions/$DATE/midday-report.md" docs/public/reports/midday/ || true
+          [ -f "source/decisions/$DATE/evening-report.md" ] && cp "source/decisions/$DATE/evening-report.md" docs/public/reports/evening/ || true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - run: npm ci
+      - run: npm run build
+
+      - uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: docs/.vitepress/dist
